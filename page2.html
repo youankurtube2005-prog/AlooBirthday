@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Gallery</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      position: relative;
+      overflow-x: hidden;
+      background: linear-gradient(to top right, #fddde6, #cceeff);
+      min-height: 100vh;
+    }
+
+    .big-birthday-text {
+      font-size: 3.5rem;
+      font-weight: bold;
+      color: #ff1493;
+      text-shadow: 0 0 10px #ff69b4, 0 0 10px #ff69b4;
+      margin-bottom: 20px;
+      animation: glow 2s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4;
+      }
+      to {
+        text-shadow: 0 0 20px #ff1493, 0 0 40px #ff1493;
+      }
+    }
+
+    h1 {
+      color: #ff4081;
+      margin-bottom: 20px;
+      z-index: 1;
+      position: relative;
+    }
+
+    .wish-reveal {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border-left: 6px solid #ff80ab;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      color: #444;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      line-height: 1.6;
+      text-align: left;
+      z-index: 1;
+      position: relative;
+    }
+
+    .wish-reveal h2 {
+      margin-top: 0;
+      color: #ff4081;
+      font-size: 1.6rem;
+    }
+
+    .wish-reveal button {
+      margin-top: 10px;
+      background-color: #ff80ab;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .wish-reveal button:hover {
+      background-color: #ff5c9c;
+    }
+
+    .hidden-wish {
+      margin-top: 20px;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hidden-wish.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 30px;
+      max-width: 1000px;
+      margin: 40px auto 0;
+      z-index: 1;
+      position: relative;
+    }
+
+    .photo-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-image: linear-gradient(to bottom right, #a4d7ff, #7ec8e3) 1;
+      box-shadow: 0 8px 20px rgba(0, 174, 255, 0.25);
+    }
+
+    .photo-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 25px rgba(0, 174, 255, 0.35);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .caption {
+      padding: 10px;
+      font-size: 1rem;
+      color: #555;
+    }
+
+    /* Lightbox styles with animation */
+    #lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      backdrop-filter: blur(4px);
+    }
+
+    #lightbox-img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(255, 192, 203, 0.4);
+      border: 4px solid white;
+      transform: scale(0.8);
+      opacity: 0;
+      animation: zoomIn 0.4s ease forwards;
+    }
+
+    @keyframes zoomIn {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .big-birthday-text {
+        font-size: 2.5rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .wish-reveal {
+        font-size: 1rem;
+        padding: 15px;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      }
+
+      .photo-card {
+        border-radius: 10px;
+      }
+
+      .final-message {
+        padding: 20px;
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .big-birthday-text {
+        font-size: 1.8rem;
+      }
+
+      h1 {
+        font-size: 1.2rem;
+      }
+
+      .wish-reveal {
+        font-size: 0.9rem;
+      }
+
+      .final-message {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sakura Petals -->
+  <script>
+    const numPetals = 30;
+    for (let i = 0; i < numPetals; i++) {
+      const petal = document.createElement("div");
+      petal.classList.add("petal");
+      petal.style.left = Math.random() * 100 + "vw";
+      petal.style.animationDuration = (5 + Math.random() * 5) + "s";
+      petal.style.animationDelay = Math.random() * 5 + "s";
+      document.body.appendChild(petal);
+    }
+  </script>
+
+  <!-- Main Content -->
+  <div class="big-birthday-text">🎉 HAPPY BIRTHDAY, DIMPLEE🤍! 🎉</div>
+
+  <h1>📸 Memories with You</h1>
+  <h4>Agr gana play nhi ho rha toh pehle gana bajao fir aage dekhna</h4>
+  <audio controls autoplay loop>
+    <source src="Song/Vedant Dukare - Tujhse He (Official Lyrical Video).mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="wish-reveal">
+    <h2>Dear Dimpleee🤍,</h2>
+    <button onclick="showWish()">Tap here 💖</button>
+
+    <div id="wishMessage" class="hidden-wish">
+      <p>
+        Happy Birthday to the most wonderful person I’ve ever met! 💖🎂✨ Ever since that day in November when our paths crossed, my world has felt brighter, warmer, and so much more meaningful 🌸🌍💫. What started as something beautiful has now become everything to me—you’re not just my best friend anymore, you’re the love of my life ❤️🥹, my constant 🤝, and my safe place 🏡💞.
+        <br><br>
+        You are the main character of this story 🎬👑—and this little gallery is just a glimpse of all the beautiful moments we’ve shared 📸💕 and the countless memories we’re yet to create together 🌈✨💖.
+      </p>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.02_499e8638.jpg" alt="Memory 1">
+      <div class="caption">Thumbnail bnwaya 😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.02_b5f90de5.jpg" alt="Memory 2">
+      <div class="caption">Mera phone papa ke paas tha😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.02_f159c4a4.jpg" alt="Memory 3">
+      <div class="caption">Surprise HEHEHEHE😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.03_180939d7.jpg" alt="Memory 4">
+      <div class="caption">Gussa hojati hai😄</div>
+    </div>
+  </div>
+
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.03_460e7bd3.jpg" alt="Memory 5">
+      <div class="caption">Manane ka bhramhastra😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 20.44.03_cdb4033f.jpg" alt="Memory 6">
+      <div class="caption">Mujhse dance krwaya😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 21.09.38_d9cfa136.jpg" alt="Memory 7">
+      <div class="caption">Mujhse gana bhi gawaya😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-10 at 21.22.37_a9b31075.jpg" alt="Memory 8">
+      <div class="caption">One time me surprise bhi deti hai😄</div>
+    </div>
+  </div>
+
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/Screenshot_20250317_235526_Free Fire.jpg" alt="Memory 9">
+      <div class="caption">Kill chura lu toh gusse wali aankhe😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/Screenshot_20250201_225855_Free Fire.jpg" alt="Memory 10">
+      <div class="caption">My cheerleader😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/Screenshot_20250316_230958_Free Fire.jpg" alt="Memory 11">
+      <div class="caption">Titli ki tarah udti bhi hai😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/Screenshot_20250316_234408_Free Fire.jpg" alt="Memory 12">
+      <div class="caption">Maafi bhi mangni padti hai😄</div>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.24_01afd9c3.jpg" alt="Memory 13">
+      <div class="caption">Aise emoji bhejkr saari baat manwa leti hai😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.24_d195618f.jpg" alt="Memory 14">
+      <div class="caption">Bina emoji ki baat mt kiya kro😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.25_07edec14.jpg" alt="Memory 15">
+      <div class="caption">Aur yahan mai pighal gya😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.25_1083f03d.jpg" alt="Memory 16">
+      <div class="caption">Itne saare naam rkh diya hu😄</div>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.25_7d10eab7.jpg" alt="Memory 17">
+      <div class="caption">Tumko pareshan krne me maja aata hai😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-12 at 12.15.26_1fb5f6c4.jpg" alt="Memory 18">
+      <div class="caption">Aur yahan firse pighal gya😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.06_dbeb0faa.jpg" alt="Memory 19">
+      <div class="caption">baat krte krte so gyi thi😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.07_3a22bbf6.jpg" alt="Memory 20">
+      <div class="caption">first time menu me veg sunne ko mila tha😄</div>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.07_4603c3e9.jpg" alt="Memory 21">
+      <div class="caption">kuch bhejna chahta hu fir man nhi krta toh emoji bhej deta hu😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.07_792612ff.jpg" alt="Memory 22">
+      <div class="caption">tang krne ka tohse nata hai gujariyaa😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.07_f03f5197.jpg" alt="Memory 23">
+      <div class="caption">bs voice note chahiye isko😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.21.08_14d7c17a.jpg" alt="Memory 24">
+      <div class="caption">bohot teekha kha liya tha na😄</div>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.34.33_a586756c.jpg" alt="Memory 25">
+      <div class="caption">ab mai kya bolu jab aise bolti hai toh😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.34.32_d28ce8df.jpg" alt="Memory 26">
+      <div class="caption">udhr bhaiya bhookhe baithe hai aur ye idhr😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.34.32_f42441f9.jpg" alt="Memory 27">
+      <div class="caption">and didiii ka badmoshi mood on.. ab bachke rehna padega😄</div>
+    </div>
+    <div class="photo-card">
+      <img src="Images/WhatsApp Image 2025-04-13 at 16.34.32_fb5db31e.jpg" alt="Memory 28">
+      <div class="caption">aur ab iss badmosh ki baari hai😄</div>
+    </div>
+  </div>
+
+  <div class="final-message">
+    <h2>From Me to You 🤍</h2>
+    <p>
+      And hey, before this page ends... I'm really sorry if I ever hurt you or made you feel less.  
+      It was never my intention.  
+      I just want you to know — no matter what, I'll always be here for you, support you, and stay by your side.
+      Ready to here your bak-bak 💖
+      <strong>Forever and always.</strong> 🤍
+    </p>
+  </div>
+  
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <img id="lightbox-img" src="" alt="Zoomed">
+  </div>
+
+  <script>
+    function showWish() {
+      const wish = document.getElementById("wishMessage");
+      wish.style.display = "block";
+      setTimeout(() => {
+        wish.classList.add("show");
+      }, 10);
+    }
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+    document.querySelectorAll('.photo-card img').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.style.display = 'flex';
+
+        // Restart animation
+        lightboxImg.style.animation = 'none';
+        void lightboxImg.offsetWidth;
+        lightboxImg.style.animation = 'zoomIn 0.4s ease forwards';
+      });
+    });
+
+    lightbox.addEventListener('click', () => {
+      lightbox.style.display = 'none';
+      lightboxImg.src = '';
+    });
+  </script>
+
+</body>
+</html>

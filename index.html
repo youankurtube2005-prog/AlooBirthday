@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Countdown</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffd6ec, #d1e8ff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      color: #ff4da6;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .countdown {
+      font-size: 1.5rem;
+      color: #444;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .unit {
+      text-align: center;
+    }
+
+    .unit span {
+      display: block;
+      font-size: 4rem;
+      font-weight: bold;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #fff;
+      border-radius: 50%;
+      animation: float 5s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh);
+        opacity: 0;
+      }
+    }
+
+    audio {
+      margin-top: 30px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .countdown {
+        font-size: 1.2rem;
+      }
+
+      .unit span {
+        font-size: 3rem;
+      }
+
+      .confetti {
+        width: 8px;
+        height: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .countdown {
+        font-size: 1rem;
+      }
+
+      .unit span {
+        font-size: 2.5rem;
+      }
+
+      .confetti {
+        width: 6px;
+        height: 6px;
+      }
+
+      audio {
+        margin-top: 20px;
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Countdown to Bandariya’s Birthday! 🎉</h1>
+  <div class="countdown" id="countdown">
+    <div class="unit"><span id="days">--</span>Days</div>
+    <div class="unit"><span id="hours">--</span>Hours</div>
+    <div class="unit"><span id="minutes">--</span>Minutes</div>
+    <div class="unit"><span id="seconds">--</span>Seconds</div>
+  </div>
+
+  <script>
+    const countdownDate = new Date("2025-04-17T23:50:00").getTime();
+
+    const countdownFunction = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = countdownDate - now;
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("days").innerText = days;
+      document.getElementById("hours").innerText = hours;
+      document.getElementById("minutes").innerText = minutes;
+      document.getElementById("seconds").innerText = seconds;
+
+      if (distance < 0) {
+        clearInterval(countdownFunction);
+        window.location.href = "page2.html";
+      }
+    }, 1000);
+  </script>
+
+</body>
+</html>
